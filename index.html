@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>答案之书</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212; /* 深邃的暗色背景 */
+            color: #E0E0E0;
+            font-family: 'PingFang SC', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #d4af37; /* 经典暗金色 */
+            margin-bottom: 10px;
+        }
+
+        .instruction {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 50px;
+        }
+
+        #book-btn {
+            background-color: transparent;
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        #book-btn:active {
+            transform: scale(0.95);
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+
+        #answer-display {
+            margin-top: 50px;
+            font-size: 22px;
+            line-height: 1.6;
+            min-height: 60px;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            padding: 0 20px;
+        }
+
+        .fade-in {
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>答案之书</h1>
+        <p class="instruction">在心中默念你的问题，然后点击下方</p>
+        
+        <button id="book-btn">翻开一页</button>
+        
+        <div id="answer-display"></div>
+    </div>
+
+    <script>
+// 扩充版答案图鉴库 (80条)
+        const answers = [
+            // 肯定与积极
+            "毫无疑问。",
+            "这是一个绝对的‘是’。",
+            "放手去做吧。",
+            "你会得到你想要的。",
+            "情况会如你所愿。",
+            "绿灯已经亮起。",
+            "你正走在正确的道路上。",
+            "这值得你全力以赴。",
+            "好运将伴随你。",
+            "大胆一点。",
+            "答案是肯定的。",
+            "它会为你带来快乐。",
+            "这是不可避免的。",
+            "去享受这个过程吧。",
+            "你会感谢现在的决定。",
+
+            // 否定与警示
+            "千万别这么做。",
+            "绝对不行。",
+            "不要抱有幻想。",
+            "这不是个好主意。",
+            "你可能会后悔。",
+            "换个目标吧。",
+            "现在放弃还不算晚。",
+            "风险大于收益。",
+            "不要被表象欺骗。",
+            "它会浪费你的时间。",
+            "此路不通。",
+            "你会遇到阻碍。",
+            "别再固执己见了。",
+            "你需要重新评估。",
+
+            // 等待与时机
+            "现在还不是时候。",
+            "顺其自然。",
+            "你需要更多的耐心。",
+            "静观其变。",
+            "再等几天看看。",
+            "时机未到，请蛰伏。",
+            "不要急于求成。",
+            "让时间来证明一切。",
+            "这需要缓慢的推进。",
+            "暂时搁置这个问题。",
+            "等待一个更好的契机。",
+            "欲速则不达。",
+
+            // 行动与指引
+            "听从你直觉的指引。",
+            "你需要去问问别人的意见。",
+            "转移一下注意力。",
+            "换一个角度去想。",
+            "把焦点放在自己身上。",
+            "你需要制定一个计划。",
+            "先处理好眼前的事情。",
+            "去睡一觉，明天再说。",
+            "从另一个方向着手。",
+            "你需要收集更多信息。",
+            "相信你最初的想法。",
+            "勇敢地迈出第一步。",
+            "保持微笑与善意。",
+            "你需要做出妥协。",
+            "去运动一下，清醒头脑。",
+
+            // 哲理与开放（非常“答案之书”风格）
+            "答案在你心中。",
+            "你已经知道该怎么做了。",
+            "它没有你想象的那么重要。",
+            "这只是一段插曲。",
+            "一切都是最好的安排。",
+            "跟随你的心，而不是脑。",
+            "你所担忧的并不会发生。",
+            "不要害怕失去。",
+            "放下执念，方得始终。",
+            "未知才是最迷人的。",
+            "接受不完美。",
+            "你会从中吸取教训。",
+            "这取决于你的态度。",
+            "它会以另一种形式实现。",
+            "宇宙会给你指引。",
+            "闭上眼睛，深呼吸。",
+            "这将会成为一段故事。",
+            "不要试图控制一切。",
+            "保持敬畏之心。",
+            "答案会在不经意间出现。"
+        ];
+
+        const btn = document.getElementById('book-btn');
+        const display = document.getElementById('answer-display');
+        let isThinking = false;
+
+        btn.addEventListener('click', () => {
+            if (isThinking) return;
+            
+            isThinking = true;
+            btn.innerText = "命运指引中...";
+            display.classList.remove('fade-in');
+            
+            // 模拟“思考”和翻书的延迟感 (1.5秒)
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * answers.length);
+                display.innerText = answers[randomIndex];
+                display.classList.add('fade-in');
+                
+                btn.innerText = "再问一次";
+                isThinking = false;
+            }, 1500);
+        });
+    </script>
+
+</body>
+</html>
